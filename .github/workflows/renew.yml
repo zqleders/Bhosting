@@ -37,15 +37,7 @@ jobs:
          fi
 
          # 1. 下载并安装 Xray 核心 (带 API 限流容错防护)
-         TAG=$(curl -s --max-time 10 https://api.github.com/repos/XTLS/Xray-core/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-         if [ -z "$TAG" ]; then
-          echo "[WARN] 获取最新版本失败（可能触发 GitHub API 限流），正在重试重定向解析..."
-          TAG=$(curl -sI https://github.com/XTLS/Xray-core/releases/latest | grep -i "^location:" | sed -E 's/.*tag\/(.*)/\1/' | tr -d '\r\n')
-         fi
-         if [ -z "$TAG" ]; then
-          echo "[WARN] 解析失败，使用保底稳定版本 v24.11.30"
-          TAG="v24.11.30"
-         fi
+         TAG="v25.5.16"
 
          echo "[INFO] 使用 Xray 版本: ${TAG}"
          wget -q "https://github.com/XTLS/Xray-core/releases/download/${TAG}/Xray-linux-64.zip" || { echo "[ERROR] Xray 下载失败"; exit 1; }
