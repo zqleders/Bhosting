@@ -563,52 +563,16 @@ def main():
                 print("⏳ 延时 5 秒等待人机验证完毕...")
                 time.sleep(5)
 
-                # 直接点击改版后的弹窗内确认续期按钮（精确匹配 + 多选择器 + 全页 JS 兜底）
+                # 点击弹窗内确认续期按钮
                 send_telegram_photo(sb, "👆 准备点击弹窗内确认续期按钮")
-                modal_clicked = False
-                modal_btn_selectors = [
-                    'button[type="button"].btn.btn-primary[style*="width: 100%"]',
-                    'button.btn.btn-primary[style*="100%"]',
-                    'div[role="dialog"] button.btn-primary',
-                    'div[role="dialog"] button:contains("Renew for 4 days")',
-                    'div[role="dialog"] button:contains("Renew")',
-                    '[class*="modal"] button.btn-primary',
-                    'button:contains("Renew for 4 days")',
-                ]
-                for m_sel in modal_btn_selectors:
-                    try:
-                        if sb.is_element_visible(m_sel):
-                            sb.click(m_sel, timeout=5)
-                            print(f"✅ 已点击弹窗确认按钮 ({m_sel})")
-                            modal_clicked = True
-                            break
-                    except Exception:
-                        pass
-
-                # 兜底：直接遍历全页面 button，精准查找 "Renew for 4 days" 并通过 JS 点击
-                if not modal_clicked:
-                    try:
-                        clicked_js = sb.execute_script("""
-                            var btns = Array.from(document.querySelectorAll('button'));
-                            var target = btns.find(b => /renew for 4 days/i.test(b.textContent || ''));
-                            if (!target) {
-                                target = btns.find(b => b.classList.contains('btn-primary') && (b.getAttribute('style') || '').includes('100%'));
-                            }
-                            if (target) {
-                                target.scrollIntoView({block: 'center'});
-                                target.click();
-                                return (target.textContent || '').trim();
-                            }
-                            return '';
-                        """)
-                        if clicked_js:
-                            print(f"✅ 已通过全页 JS 点击按钮: '{clicked_js}'")
-                            modal_clicked = True
-                    except Exception as e:
-                        print(f"⚠️ JS 兜底点击弹窗按钮异常: {e}")
-
-                if not modal_clicked:
-                    print("❌ 未能找到或点击弹窗内确认续期按钮")
+                modal_button_clicked = False
+                try:
+                    selector = 'div[role="dialog"] button.btn-primary'
+                    sb.click(selector, timeout=8)
+                    modal_button_clicked = True
+                    print("✅ 已点击续期按钮")
+                except Exception as e:
+                    print(f"续期按钮点击失败: {e}")
 
                 print("⏳ 等待刷新并检测页面数据更新...")
                 sb.sleep(5)
